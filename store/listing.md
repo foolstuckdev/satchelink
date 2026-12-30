@@ -40,9 +40,9 @@ No analytics. No advertisements. No Satchelink server.
 
 **Small promo image:** `store/assets/promo-440x280.png`
 
-**Homepage URL:** `https://foolstuckdev.github.io/sachtelink/`
+**Homepage URL:** `https://foolstuckdev.github.io/satchelink/`
 
-**Support URL:** `https://github.com/foolstuckdev/sachtelink/issues`
+**Support URL:** `https://github.com/foolstuckdev/satchelink/issues`
 
 ## Privacy tab
 
@@ -79,7 +79,7 @@ Save links, pages and highlights, and read them again later in the side panel.
 
 Select all three certifications.
 
-**Privacy policy URL:** `https://foolstuckdev.github.io/sachtelink/privacy.html`
+**Privacy policy URL:** `https://foolstuckdev.github.io/satchelink/privacy.html`
 
 ## Distribution tab
 
