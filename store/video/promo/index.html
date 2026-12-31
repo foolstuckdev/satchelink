@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'Source Serif 4'; font-weight: 400 700; src: url('assets/fonts/source-serif-4-latin.woff2') format('woff2'); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #e6f1eb; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #e6f1eb; color: #14201a; font-family: system-ui, sans-serif; }
+  .serif { font-family: 'Source Serif 4', serif; font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; }
+
+  /* The browser */
+  #browser { position: absolute; left: 80px; top: 60px; width: 1760px; height: 960px; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(11,61,42,.45); }
+  #tabs { display: flex; align-items: flex-end; gap: 2px; height: 72px; padding: 0 18px 0 110px; background: #dfe3e1; }
+  .dot { position: absolute; top: 28px; width: 16px; height: 16px; border-radius: 50%; background: #b9c0bc; }
+  .tab { display: none; flex: 1 1 0; min-width: 0; max-width: 0; height: 54px; align-items: center; gap: 10px; padding: 0 0 0 10px; overflow: hidden; white-space: nowrap; background: #eef1ef; border-radius: 12px 12px 0 0; font-size: 22px; color: #47584f; }
+  .tab i { flex: none; width: 20px; height: 20px; border-radius: 5px; }
+  #bar { display: flex; align-items: center; height: 64px; padding: 0 24px; background: #fff; border-bottom: 2px solid #e2e6e3; }
+  #url { flex: 1; height: 44px; line-height: 44px; padding: 0 22px; border-radius: 22px; background: #eef1ef; font-size: 24px; color: #47584f; }
+
+  #question { position: absolute; left: 0; top: 330px; width: 1760px; text-align: center; }
+  #q1 { font-size: 150px; }
+  #q2 { font-size: 150px; color: #0f6a47; margin-top: 16px; }
+
+  #article { position: absolute; left: 90px; top: 196px; width: 860px; }
+  #article h3 { font-size: 68px; margin-bottom: 36px; }
+  #article p { font-size: 34px; line-height: 1.6; margin-bottom: 30px; }
+  #mark { position: relative; }
+  #wash { position: absolute; left: -4px; right: -4px; top: 0; bottom: 0; background: #b9e6d1; transform-origin: 0 50%; }
+  #mark span { position: relative; }
+
+  #menu { position: absolute; left: 640px; top: 560px; width: 470px; padding: 12px 0; background: #fff; border: 1px solid #cfd5d2; border-radius: 16px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.35); font-size: 28px; color: #1d2420; }
+  #menu div { padding: 14px 28px; }
+  #send { display: flex; align-items: center; gap: 14px; }
+  #send img { width: 30px; height: 30px; }
+  #menu hr { border: 0; border-top: 1px solid #e2e6e3; margin: 8px 0; }
+
+  #links { position: absolute; left: 0; top: 136px; width: 1000px; height: 824px; background: #fff; }
+  .ln { display: flex; gap: 18px; padding: 15px 60px; font-size: 29px; line-height: 1.3; }
+  .ln > em { font-style: normal; color: #7b867f; width: 44px; flex: none; }
+  .ln small { display: block; font-size: 20px; color: #7b867f; }
+  #target { border-radius: 4px; padding: 0 4px; margin-left: -4px; }
+  #also { position: absolute; left: 60px; bottom: 56px; font-size: 50px; white-space: nowrap; color: #0f6a47; }
+  #menu2 { position: absolute; left: 420px; top: 450px; width: 520px; padding: 10px; background: #f3f5f4; border: 1px solid #c9cfcc; border-radius: 18px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.4); font-size: 27px; color: #1d2420; }
+  #menu2 div { padding: 9px 18px; border-radius: 10px; white-space: nowrap; }
+  #menu2 hr { border: 0; border-top: 1px solid #d5dad7; margin: 6px 18px; }
+  #send2 { display: flex; align-items: center; gap: 12px; }
+  #send2 img { width: 28px; height: 28px; }
+  #fly { position: absolute; left: 0; top: 0; z-index: 15; padding: 14px 22px; border-radius: 14px; background: #11734d; color: #fff; font-size: 26px; font-weight: 600; white-space: nowrap; }
+  blockquote { margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; background: #222624; }
+
+  /* The side panel: the extension's own styles, drawn at 2x */
+  #panel { position: absolute; left: 1080px; top: 196px; width: 760px; height: 1000px; }
+  #p { zoom: 2; position: relative; width: 380px; height: 500px; overflow: hidden; background: #161817; color: #e8ebe9; font-size: 13px; line-height: 1.5; border-radius: 9px; }
+  #p svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .view { position: absolute; inset: 0; background: #161817; }
+  .dim { color: #a3ada7; }
+  .ico { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; flex: none; }
+  .now { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px; border-bottom: 1px solid #2d312f; }
+  .now .t { flex: 1; min-width: 0; font-weight: 600; }
+  .now .t small { display: block; font-weight: 400; font-size: 12px; color: #a3ada7; }
+  .primary { min-height: 30px; padding: 4px 12px; border-radius: 6px; background: #11734d; color: #fff; font-weight: 600; }
+  #find { padding: 8px 12px 0; }
+  #search { height: 32px; line-height: 30px; padding: 0 10px; border: 1px solid #68706c; border-radius: 6px; position: relative; }
+  #ph { position: absolute; left: 10px; color: #a3ada7; }
+  #count { font-size: 12px; margin-top: 6px; height: 18px; }
+  .day { padding: 8px 12px 2px; font-size: 12px; font-weight: 600; color: #a3ada7; }
+  .row { padding: 7px 12px; border-bottom: 1px solid #2d312f; }
+  .row small { display: block; font-size: 12px; color: #a3ada7; }
+  #toast { position: absolute; left: 12px; right: 12px; top: 356px; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #68706c; border-radius: 8px; background: #222624; }
+  #toast svg { color: #6fd1a6; }
+  .head { display: flex; align-items: center; gap: 4px; padding: 8px 6px; }
+  .head .sp { flex: 1; }
+  .body { padding: 0 12px; }
+  .body h2 { font-size: 16px; line-height: 1.35; margin: 4px 0; }
+  .body a { color: #6fd1a6; text-decoration: underline; }
+  .para { position: relative; margin: 8px 0; line-height: 1.6; border-radius: 4px; }
+  .para b { position: absolute; inset: -4px; background: #222624; border-radius: 4px; }
+  .para span { position: relative; }
+  #player { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid #2d312f; background: #161817; }
+  #player .dim { flex: 1; }
+  .q { font-weight: 600; margin: 4px 0 8px; }
+  .ans { margin: 2px 0; }
+  #sh { font-size: 12px; color: #a3ada7; margin: 14px 0 2px; }
+  .source { padding: 6px; }
+  .source small { display: block; font-size: 12px; color: #a3ada7; }
+  #chat { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid #2d312f; }
+  #chat .box { flex: 1; height: 36px; line-height: 32px; padding: 0 8px; border: 2px solid #6fd1a6; border-radius: 6px; position: relative; white-space: nowrap; }
+  #ph2 { position: absolute; left: 8px; }
+  #chat .ico { width: 36px; height: 36px; border: 1px solid #68706c; }
+
+  /* Headlines beside the panel */
+  .say { position: absolute; left: 130px; top: 300px; width: 860px; }
+  .say h1 { font-size: 150px; }
+  .say p { font-size: 46px; line-height: 1.4; color: #47584f; margin-top: 36px; }
+  .say .note { font-size: 28px; margin-top: 56px; }
+
+  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #lockup { display: flex; align-items: center; gap: 44px; }
+  #lockup img { width: 192px; height: 192px; }
+  #name { font-size: 170px; }
+  #what { font-size: 62px; line-height: 1.32; text-align: center; margin-top: 48px; }
+  #claim { font-size: 32px; color: #47584f; margin-top: 34px; }
+  #cta { margin-top: 48px; padding: 30px 64px; border-radius: 20px; background: #11734d; color: #fff; font-size: 48px; font-weight: 600; }
+
+  #cursor { position: absolute; left: 0; top: 0; width: 62px; height: 62px; z-index: 20; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+
+  <div id="browser" data-layout-allow-overflow>
+    <div id="tabs"><span class="dot" style="left:24px"></span><span class="dot" style="left:50px"></span><span class="dot" style="left:76px"></span></div>
+    <div id="bar"><div id="url">example.com</div></div>
+    <div id="question">
+      <div id="q1" class="serif">You’ll read it later?</div>
+      <div id="q2" class="serif">Will you?</div>
+    </div>
+    <div id="article" data-layout-allow-occlusion>
+      <h3 class="serif">Brew better coffee at home</h3>
+      <p data-layout-allow-occlusion data-layout-allow-overlap><span id="mark"><i id="wash"></i><span>Fresh beans matter most.</span></span> Grind them just before you brew.</p>
+      <p data-layout-allow-occlusion data-layout-allow-overlap>Use water just below boiling, about 93 degrees. Aim for three minutes.</p>
+      <p data-layout-allow-occlusion data-layout-allow-overlap>If the cup tastes sour, grind finer. If it tastes bitter, grind coarser.</p>
+    </div>
+    <div id="links" data-layout-allow-occlusion>
+      <div style="height:18px"></div>
+      <div class="ln"><em>1.</em><span>Why cities are planting more trees<small>example.org</small></span></div>
+      <div class="ln"><em>2.</em><span>A field guide to night photography<small>example.net</small></span></div>
+      <div class="ln"><em>3.</em><span>How sourdough actually rises<small>example.com</small></span></div>
+      <div class="ln"><em>4.</em><span><span id="target">Finishing a classic platformer in under a minute</span><small data-layout-allow-overlap>example.com</small></span></div>
+      <div class="ln"><em>5.</em><span data-layout-allow-overlap>The usefulness of useless knowledge<small data-layout-allow-overlap>example.org</small></span></div>
+      <div class="ln"><em>6.</em><span data-layout-allow-overlap>Reading maps without a phone<small data-layout-allow-overlap>example.net</small></span></div>
+      <div id="also" class="serif" data-layout-allow-occlusion>Links too. No need to open them.</div>
+    </div>
+    <div id="menu2" data-layout-allow-overlap>
+      <div>Open Link in New Tab</div><div>Open Link in New Window</div><hr>
+      <div>Copy Link Address</div><div data-layout-allow-overlap>Copy</div><div data-layout-allow-overlap>Print…</div><hr>
+      <div id="send2"><img src="assets/icon.png" alt="">Send to Satchelink</div><hr>
+      <div>Inspect</div>
+    </div>
+    <div id="menu" data-layout-allow-overlap>
+      <div>Copy</div>
+      <div data-layout-allow-overlap>Search Google</div>
+      <hr>
+      <div id="send"><img src="assets/icon.png" alt="">Send to Satchelink</div>
+    </div>
+  </div>
+
+  <div id="panel" data-layout-allow-overflow>
+    <div id="p">
+      <div class="view" id="v-list">
+        <div class="now">
+          <div class="t">Brew better coffee at home<small>example.com</small></div>
+          <span class="primary">Save</span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M7 2.5L8.3 6 11.8 7.3 8.3 8.6 7 12 5.7 8.6 2.2 7.3 5.7 6zM12.5 10.5v3M11 12h3"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7"/><circle cx="10.75" cy="4.5" r="1.75"/><circle cx="5.25" cy="11.5" r="1.75"/></svg></span>
+        </div>
+        <div id="find">
+          <div id="search"><span id="ph">Search ( / )</span><span id="typed"></span></div>
+          <div id="count" class="dim">2 of 7</div>
+        </div>
+        <div class="day d">Today</div>
+        <div class="row other" id="newlink">example.com speedrun-under-a-minute<small>example.com · 9:42 AM</small></div>
+        <div class="row" id="newpage">Brew better coffee at home<small>example.com · 9:41 AM · text · highlights</small></div>
+        <div class="row other">Why cities are planting more trees<small>example.com · 8:05 AM · text</small></div>
+        <div class="day d">Yesterday</div>
+        <div class="row other">A short guide to better sleep<small>example.com · 10:10 PM · text</small></div>
+        <div class="row" data-layout-allow-occlusion>Cold brew coffee without special gear<small data-layout-allow-overlap>example.com · 6:30 PM · text</small></div>
+        <div class="row other">Compost for beginners<small>example.com · 6:10 PM · text</small></div>
+        <div class="row other">How to fix a squeaky door<small>example.com · 1:20 PM · text</small></div>
+        <div id="toast" data-layout-allow-overlap><svg viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>Saved</div>
+      </div>
+
+      <div class="view" id="v-note">
+        <div class="head">
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></span><span class="sp"></span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M7 2.5L8.3 6 11.8 7.3 8.3 8.6 7 12 5.7 8.6 2.2 7.3 5.7 6zM12.5 10.5v3M11 12h3"/></svg></span>
+          <span class="ico" id="speaker"><svg viewBox="0 0 16 16"><path d="M3 6h2.5L9 3v10L5.5 10H3zM11.5 5.5a3.5 3.5 0 010 5"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M8.5 2.5H3v11h9.5V8M12 1.5v5M9.5 4h5M5.5 8.5h3M5.5 11h4.5"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M8 2.5v7.5M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg></span>
+        </div>
+        <div class="body">
+          <h2>Brew better coffee at home</h2>
+          <p><a>example.com</a> <span class="dim">· Today, 9:41 AM</span></p>
+          <blockquote>Fresh beans matter most.</blockquote>
+          <p class="para"><b id="r1"></b><span>Fresh beans matter most. Grind them just before you brew.</span></p>
+          <p class="para"><b id="r2"></b><span>Use water just below boiling, about 93 degrees. For pour-over, start with 15 grams of coffee to 250 grams of water, and aim for three minutes.</span></p>
+          <p class="para"><b id="r3"></b><span>If the cup tastes sour, grind finer. If it tastes bitter, grind coarser.</span></p>
+        </div>
+        <div id="player">
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg></span>
+          <span class="dim">Reading article</span><span>1×</span>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+        </div>
+      </div>
+
+      <div class="view" id="v-ask">
+        <div class="head"><span class="ico"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></span><b style="font-size:14px">Ask your saves</b></div>
+        <div class="body">
+          <p class="dim" style="font-size:12px;margin-bottom:10px"><span id="nsaves">7 saves</span></p>
+          <p class="q" id="asked">what did I save about coffee?</p>
+          <p class="ans">Use fresh beans and water at about 93 degrees.</p>
+          <p class="ans">For sleep, stop coffee eight hours before bed.</p>
+          <p id="sh">Sources</p>
+          <div class="source">Brew better coffee at home<small>example.com</small></div>
+          <div class="source">A short guide to better sleep<small>example.com</small></div>
+        </div>
+        <div id="chat">
+          <div class="box"><span class="dim" id="ph2">Ask across your saves</span><span id="typed2"></span></div>
+          <span class="ico"><svg viewBox="0 0 16 16"><path d="M8 13V3.5M4 7l4-4 4 4"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="say" id="s-find"><h1 class="serif">Find it<br>again.</h1><p>Everything you saved, in Chrome’s side panel.</p></div>
+  <div class="say" id="s-hear"><h1 class="serif">Or hear it.</h1><p>Listen to an article with the voices on your computer.</p></div>
+  <div class="say" id="s-ask"><h1 class="serif">Ask your<br>saves.</h1><p>The answer shows its sources.</p><p class="note">AI features need Chrome 138 or later, On-device AI,<br>and a computer that can run the model.</p></div>
+
+  <div id="end">
+    <div id="lockup"><img src="assets/icon.png" alt=""><span id="name" class="serif">Satchelink</span></div>
+    <p id="what">Save links, pages and highlights.<br>Read them again in Chrome’s side panel.</p>
+    <p id="claim">Sign-in is optional. Your items stay on your computer.</p>
+    <div id="cta">Add to Chrome</div>
+  </div>
+
+  <div id="fly" data-layout-allow-overlap data-layout-allow-occlusion>example.com speedrun-under-a-minute</div>
+
+  <svg id="cursor" viewBox="0 0 24 24" data-layout-ignore><path d="M4 2l15 12h-8l-4 8z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+
+  <audio id="music" src="assets/music/edm-42.m4a" data-start="0" data-duration="30" data-volume="0.62" data-fade-out="1.2" data-track-index="2"></audio>
+  <audio id="sfx0" src="assets/sfx/pop.mp3" data-start="0.47" data-duration="0.7" data-volume="0.5" data-track-index="1"></audio>
+  <audio id="sfx1" src="assets/sfx/pop.mp3" data-start="1.17" data-duration="0.7" data-volume="0.55" data-track-index="1"></audio>
+  <audio id="sfx2" src="assets/sfx/pop.mp3" data-start="1.64" data-duration="0.7" data-volume="0.6" data-track-index="1"></audio>
+  <audio id="sfx3" src="assets/sfx/whoosh-short.mp3" data-start="3.45" data-duration="0.57" data-volume="0.7" data-track-index="1"></audio>
+  <audio id="sfx4" src="assets/sfx/click-soft.mp3" data-start="5.156" data-duration="0.37" data-volume="0.9" data-track-index="1"></audio>
+  <audio id="sfx5" src="assets/sfx/click.mp3" data-start="6.09" data-duration="0.37" data-volume="1" data-track-index="1"></audio>
+  <audio id="sfx6" src="assets/sfx/whoosh.mp3" data-start="8.95" data-duration="0.57" data-volume="0.5" data-track-index="1"></audio>
+  <audio id="sfx7" src="assets/sfx/click-soft.mp3" data-start="10.31" data-duration="0.37" data-volume="0.9" data-track-index="1"></audio>
+  <audio id="sfx8" src="assets/sfx/click.mp3" data-start="11.25" data-duration="0.37" data-volume="1" data-track-index="1"></audio>
+  <audio id="sfx9" src="assets/sfx/pop.mp3" data-start="11.72" data-duration="0.7" data-volume="0.7" data-track-index="1"></audio>
+  <audio id="sfx10" src="assets/sfx/whoosh.mp3" data-start="13.0" data-duration="0.57" data-volume="0.55" data-track-index="1"></audio>
+  <audio id="sfx11" src="assets/sfx/key-press.mp3" data-start="14.06" data-duration="0.39" data-volume="0.6" data-track-index="1"></audio>
+  <audio id="sfx12" src="assets/sfx/key-press.mp3" data-start="14.47" data-duration="0.39" data-volume="0.6" data-track-index="1"></audio>
+  <audio id="sfx13" src="assets/sfx/key-press.mp3" data-start="14.88" data-duration="0.39" data-volume="0.6" data-track-index="1"></audio>
+  <audio id="sfx14" src="assets/sfx/click.mp3" data-start="16.406" data-duration="0.37" data-volume="1" data-track-index="1"></audio>
+  <audio id="sfx15" src="assets/sfx/click.mp3" data-start="17.81" data-duration="0.37" data-volume="1" data-track-index="1"></audio>
+  <audio id="sfx16" src="assets/sfx/click.mp3" data-start="22.5" data-duration="0.37" data-volume="1" data-track-index="1"></audio>
+  <audio id="sfx17" src="assets/sfx/impact-bass-1.mp3" data-start="25.78" data-duration="2.1" data-volume="0.6" data-track-index="1"></audio>
+  <audio id="sfx18" src="assets/sfx/click.mp3" data-start="28.594" data-duration="0.37" data-volume="1" data-track-index="1"></audio>
+</div>
+<script>
+  // Tabs and typed letters are built once, before the timeline, so every frame is the same on each render.
+  const titles = ['Brew better coffee', 'Planting more trees', 'Better sleep', 'Compost guide', 'Squeaky door', 'Trail maps', 'Sourdough starter', 'Desk stretches', 'Tax checklist', 'Bike repair', 'Herb garden', 'Paint colours'];
+  const tints = ['#11734d', '#c0682b', '#4a63b8', '#8a4f9e', '#b23b4a', '#2f8793'];
+  const strip = document.getElementById('tabs');
+  const tabs = Array.from({length: 38}, (_, i) => {
+    const tab = document.createElement('div');
+    tab.className = 'tab';
+    tab.dataset.layoutAllowOcclusion = 'true';
+    tab.innerHTML = `<i style="background:${tints[i % tints.length]}"></i><span>${titles[i % titles.length]}</span>`;
+    strip.append(tab);
+    return tab;
+  });
+  const letters = (id, text) => Array.from(text, (c) => {
+    const s = document.createElement('span');
+    s.textContent = c;
+    s.style.display = 'none';
+    s.style.whiteSpace = 'pre';
+    document.getElementById(id).append(s);
+    return s;
+  });
+  const q = letters('typed', 'coffee');
+  const q2 = letters('typed2', 'what did I save about coffee?');
+
+  const tl = gsap.timeline({paused: true});
+  const show = (sel, at) => tl.set(sel, {autoAlpha: 1}, at);
+  const rise = (sel, at, y = 60, d = 0.6) => tl.fromTo(sel, {autoAlpha: 0, y}, {autoAlpha: 1, y: 0, duration: d, ease: 'expo.out', immediateRender: false}, at);
+  const leave = (sel, at, y = -40) => tl.to(sel, {autoAlpha: 0, y, duration: 0.3, ease: 'power3.in'}, at);
+  const point = (x, y, at, d = 0.7) => tl.to('#cursor', {x, y, duration: d, ease: 'power3.inOut'}, at);
+  const press = (at) => tl.to('#cursor', {scale: 0.82, duration: 0.08, yoyo: true, repeat: 1, transformOrigin: '10px 5px'}, at);
+
+  gsap.set(['#panel', '#menu', '#menu2', '#links', '#fly', '#article', '#q2', '.say', '#end', '#v-note', '#v-ask', '#toast', '#player', '#count', '#cursor', '.ans', '#asked', '#sh', '.source', '#what', '#claim', '#cta', '#lockup', '.para b'], {autoAlpha: 0});
+  gsap.set('#wash', {scaleX: 0});
+  gsap.set('#newlink', {display: 'none'});
+  gsap.set('#cursor', {x: 1500, y: 1100});
+  const popMenu = (sel, at) => tl.fromTo(sel, {autoAlpha: 0, scale: 0.95, transformOrigin: '0 0'}, {autoAlpha: 1, scale: 1, duration: 0.16, ease: 'power3.out', immediateRender: false}, at);
+
+  // 128 BPM: a bar is 1.875 s and the film is 16 bars.
+  // Bars 1-2: tabs pile up.
+  tl.set(tabs.slice(0, 3), {display: 'flex', maxWidth: 320}, 0);
+  tabs.slice(3).forEach((tab, i) => {
+    const at = 0.3 + 2.5 * Math.sqrt(i / 35);
+    tl.set(tab, {display: 'flex'}, at);
+    tl.to(tab, {maxWidth: 320, duration: 0.22, ease: 'power2.out'}, at);
+  });
+  tl.fromTo('#q1', {autoAlpha: 0, filter: 'blur(14px)'}, {autoAlpha: 1, filter: 'blur(0px)', duration: 0.3}, 0.05);
+  rise('#q2', 1.875, 60, 0.45);
+
+  // Bars 3-5: highlight text and send it.
+  leave('#question', 3.4);
+  tl.to(tabs.slice(1), {maxWidth: 0, duration: 0.45, ease: 'power3.inOut', stagger: {each: 0.003, from: 'end'}}, 3.45);
+  tl.set(tabs.slice(1), {display: 'none'}, 4.05);
+  rise('#article', 3.75, 60, 0.45);
+  show('#cursor', 3.8);
+  point(560, 440, 3.85, 0.55);
+  tl.to('#wash', {scaleX: 1, duration: 0.45, ease: 'power2.inOut'}, 4.45);
+  press(5.156);
+  popMenu('#menu', 5.19);
+  point(860, 850, 5.35, 0.55);
+  tl.to('#send', {backgroundColor: '#e6f1eb', duration: 0.08}, 5.9);
+  press(6.09);
+  tl.set('#menu', {autoAlpha: 0}, 6.25);
+  tl.set('#panel', {clipPath: 'inset(0px 0px 176px 0px)'}, 0);
+  tl.fromTo('#panel', {autoAlpha: 0, x: 780}, {autoAlpha: 1, x: 0, duration: 0.55, ease: 'expo.out', immediateRender: false}, 6.15);
+  tl.fromTo('#newpage', {backgroundColor: '#1f4a37'}, {backgroundColor: '#161817', duration: 1.2, ease: 'power2.in', immediateRender: false}, 6.56);
+  rise('#toast', 6.56, 20, 0.35);
+  tl.to('#toast', {autoAlpha: 0, duration: 0.25}, 8.6);
+
+  // Bars 6-7: send a link. The panel stays; the page slides under it.
+  tl.to('#article', {autoAlpha: 0, x: -500, duration: 0.45, ease: 'power3.in'}, 8.75);
+  tl.set('#url', {textContent: 'example.org/reading'}, 9.2);
+  tl.set(tabs[0].querySelector('span'), {textContent: 'Reading list'}, 9.2);
+  tl.fromTo('#links', {autoAlpha: 0, x: 420}, {autoAlpha: 1, x: 0, duration: 0.55, ease: 'expo.out', immediateRender: false}, 9.05);
+  tl.fromTo('#also', {autoAlpha: 0, y: 30}, {autoAlpha: 1, y: 0, duration: 0.45, ease: 'expo.out'}, 9.6);
+  point(520, 515, 9.3, 0.8);
+  press(10.31);
+  tl.set('#target', {backgroundColor: '#bcd7fb'}, 10.31);
+  popMenu('#menu2', 10.34);
+  point(720, 830, 10.5, 0.6);
+  tl.set('#send2', {backgroundColor: '#2f7cf6', color: '#fff'}, 11.0);
+  press(11.25);
+  tl.set('#menu2', {autoAlpha: 0}, 11.4);
+  tl.fromTo('#fly', {autoAlpha: 0, x: 240, y: 470, scale: 1}, {autoAlpha: 1, x: 240, y: 440, duration: 0.1, immediateRender: false}, 11.3);
+  tl.to('#fly', {x: 1090, y: 400, scale: 0.85, duration: 0.42, ease: 'power3.inOut'}, 11.4);
+  tl.set('#fly', {autoAlpha: 0}, 11.82);
+  tl.set('#newlink', {display: 'block'}, 11.72);
+  tl.fromTo('#newlink', {backgroundColor: '#1f4a37'}, {backgroundColor: '#161817', duration: 1.2, ease: 'power2.in', immediateRender: false}, 11.72);
+  rise('#toast', 11.72, 20, 0.3);
+
+  // Bars 8-9: the panel takes the stage. Search.
+  tl.to('#browser', {x: -1900, duration: 0.6, ease: 'power3.in'}, 12.85);
+  tl.to('#panel', {y: -156, x: -20, clipPath: 'inset(0px 0px 0px 0px)', duration: 0.7, ease: 'power3.inOut'}, 13.0);
+  tl.set('#toast', {autoAlpha: 0}, 13.05);
+  rise('#s-find', 13.4, 60, 0.45);
+  point(1500, 215, 13.1, 0.65);
+  press(13.9);
+  tl.set('#ph', {autoAlpha: 0}, 14.06);
+  q.forEach((s, i) => tl.set(s, {display: 'inline'}, 14.06 + i * 0.156));
+  tl.set('.row.other, .day.d', {display: 'none'}, 15.0);
+  show('#count', 15.0);
+
+  // Bars 9-11: open it and listen.
+  point(1400, 330, 15.6, 0.65);
+  press(16.406);
+  show('#v-note', 16.55);
+  tl.set('#v-list', {autoAlpha: 0}, 16.6);
+  leave('#s-find', 16.4);
+  rise('#s-hear', 16.75, 60, 0.45);
+  point(1570, 75, 16.9, 0.75);
+  press(17.81);
+  tl.set('#speaker', {backgroundColor: '#222624', color: '#6fd1a6'}, 17.9);
+  show('#player', 17.9);
+  tl.set('#r1', {autoAlpha: 1}, 18.0);
+  tl.set('#r1', {autoAlpha: 0}, 18.75);
+  tl.set('#r2', {autoAlpha: 1}, 18.75);
+  tl.set('#r2', {autoAlpha: 0}, 20.16);
+  tl.set('#r3', {autoAlpha: 1}, 20.16);
+  point(1900, 700, 18.3, 0.9);
+
+  // Bars 12-14: ask across everything.
+  leave('#s-hear', 20.8);
+  tl.fromTo('#v-ask', {autoAlpha: 0, x: 380}, {autoAlpha: 1, x: 0, duration: 0.4, ease: 'expo.out', immediateRender: false}, 21.09);
+  tl.set('#v-note', {autoAlpha: 0}, 21.5);
+  rise('#s-ask', 21.2, 60, 0.45);
+  tl.set('#ph2', {autoAlpha: 0}, 21.3);
+  q2.forEach((s, i) => tl.set(s, {display: 'inline'}, 21.3 + i * 0.035));
+  point(1785, 940, 21.7, 0.65);
+  press(22.5);
+  tl.set(q2, {display: 'none'}, 22.6);
+  tl.set('#ph2', {autoAlpha: 1}, 22.6);
+  show('#asked', 22.6);
+  tl.to('.ans', {autoAlpha: 1, duration: 0.25, stagger: 0.47}, 22.97);
+  show('#sh', 23.8);
+  tl.to('.source', {autoAlpha: 1, duration: 0.25, stagger: 0.23}, 23.9);
+  point(2000, 1150, 24.3, 0.8);
+
+  // Bars 15-16: the panel folds into the mark.
+  leave('#s-ask', 25.35);
+  tl.to('#panel', {x: -907, y: -326, scale: 0.12, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'power3.in'}, 25.35);
+  show('#end', 25.7);
+  tl.fromTo('#lockup', {autoAlpha: 0, scale: 1.2, filter: 'blur(16px)'}, {autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', immediateRender: false}, 25.78);
+  rise('#what', 26.25, 30, 0.45);
+  rise('#claim', 27.19, 30, 0.45);
+  rise('#cta', 27.66, 30, 0.45);
+  point(1070, 815, 27.9, 0.6);
+  press(28.594);
+  tl.to('#cta', {scale: 0.96, backgroundColor: '#0c5a3c', duration: 0.1}, 28.594);
+  tl.to('#cta', {scale: 1, duration: 0.2}, 28.75);
+  tl.set({}, {}, 30);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+</script>
+</body>
+</html>

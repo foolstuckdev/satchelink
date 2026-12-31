@@ -4,10 +4,7 @@ This file lists the changes in each version of Satchelink.
 
 ## 0.1.1 (2026-12-25)
 
-Files:
-
-- [`release/satchelink-0.1.1.zip`](release/satchelink-0.1.1.zip), for **Load unpacked**
-- [`release/satchelink-0.1.1.crx`](release/satchelink-0.1.1.crx), a packed extension
+- This version is in the [Chrome Web Store](https://chromewebstore.google.com/detail/satchelink/dljiepeplmidddecfllmplbekodjaadl).
 
 ### Changed
 

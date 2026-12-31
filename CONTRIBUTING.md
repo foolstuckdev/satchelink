@@ -76,16 +76,8 @@ Do not include your client ID in a pull request.
 
 To report a problem, open an issue. Do not include private data in it.
 
-## Make the release files
+## Make a store release
 
 1. Set the new version in `extension/manifest.json`.
-2. Make the zip file:
-
-```
-cd extension && zip -r -X ../release/satchelink-VERSION.zip . -x '*.DS_Store'
-```
-
-3. Make the CRX file. In Chrome, open `chrome://extensions` and click **Pack extension**. Select the `extension` folder and the signing key.
-4. Move the CRX file to `release/`.
-
-Keep the signing key outside the repository. If you lose it, the ID of the CRX version changes.
+2. Run `store/package.sh`. It makes the zip file in `store/`.
+3. Upload the zip file in the Chrome Web Store developer dashboard.

@@ -37,7 +37,7 @@ Other connectors, tags and notes, bulk import, search, publishing to the Chrome 
    account risk was not wanted.
 
 ## Decided
-Name: Satchelink. Destination: Google Drive. Location: the root of the `sachtelink` repo.
+Name: Satchelink. Destination: Google Drive. Location: the root of the `satchelink` repo.
 On X, right-clicking a post's time gives that post's link.
 
 ## Left to the builder
