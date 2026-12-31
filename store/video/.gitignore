@@ -1,0 +1,8 @@
+.DS_Store
+promo/.hyperframes/
+promo/.thumbnails/
+promo/renders/
+promo/assets/sfx/
+promo/assets/music/*.wav
+promo/AGENTS.md
+promo/CLAUDE.md
